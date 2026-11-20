@@ -1,4 +1,5 @@
 import '../services/stations_service.dart';
+import '../utils/app_strings.dart';
 
 /// One charging session, mirroring `ChargingSession` in evChargerKiosk's
 /// `src/lib/types.ts`.
@@ -25,6 +26,7 @@ class ChargingSession {
     this.minutesToFull,
     this.stopReason,
     this.plugError = false,
+    this.stationFault,
     this.ebarimt,
     this.ebarimtRequest,
     this.tariffPerKwh,
@@ -61,6 +63,10 @@ class ChargingSession {
   /// The station could not confirm the gun was connected to the car and
   /// nothing was charged: the driver should re-plug and start again.
   final bool plugError;
+
+  /// Finished sessions: the station fault that ended (or prevented) the
+  /// charge, with ready-to-show text from the server in both languages.
+  final StationFault? stationFault;
   final EBarimtData? ebarimt;
 
   /// The receipt the driver chose when they pressed Charge. The backend
@@ -121,6 +127,9 @@ class ChargingSession {
           : null,
       stopReason: _text(json['stopReason']),
       plugError: json['plugError'] == true,
+      stationFault: json['stationFault'] is Map<String, dynamic>
+          ? StationFault.fromJson(json['stationFault'] as Map<String, dynamic>)
+          : null,
       ebarimt: json['ebarimt'] is Map<String, dynamic>
           ? EBarimtData.fromJson(json['ebarimt'] as Map<String, dynamic>)
           : null,
@@ -158,6 +167,7 @@ class ChargingSession {
       minutesToFull: minutesToFull,
       stopReason: stopReason,
       plugError: plugError,
+      stationFault: stationFault,
       ebarimt: ebarimt,
       ebarimtRequest: ebarimtRequest,
       tariffPerKwh: tariffPerKwh,
@@ -291,3 +301,48 @@ class EbarimtChoice {
 }
 
 enum EBarimtStatus { pending, success, failed }
+
+/// Why a charge failed, as the station reported it, e.g. the car's battery
+/// temperature being out of range. The backend picks the wording.
+class StationFault {
+  const StationFault({
+    required this.kind,
+    required this.code,
+    required this.vehicleSide,
+    required this.titleMn,
+    required this.bodyMn,
+    required this.titleEn,
+    required this.bodyEn,
+  });
+
+  final String kind;
+
+  /// The station's own code, e.g. "BMSBatteryTemperatureFault".
+  final String code;
+  final bool vehicleSide;
+  final String titleMn;
+  final String bodyMn;
+  final String titleEn;
+  final String bodyEn;
+
+  String get title =>
+      AppStrings.currentLanguage == AppLanguage.en ? titleEn : titleMn;
+  String get body =>
+      AppStrings.currentLanguage == AppLanguage.en ? bodyEn : bodyMn;
+
+  factory StationFault.fromJson(Map<String, dynamic> json) {
+    Map<String, dynamic> lang(String key) =>
+        json[key] is Map<String, dynamic> ? json[key] as Map<String, dynamic> : const <String, dynamic>{};
+    final Map<String, dynamic> mn = lang('mn');
+    final Map<String, dynamic> en = lang('en');
+    return StationFault(
+      kind: (json['kind'] ?? '').toString(),
+      code: (json['code'] ?? '').toString(),
+      vehicleSide: json['vehicleSide'] == true,
+      titleMn: (mn['title'] ?? '').toString(),
+      bodyMn: (mn['body'] ?? '').toString(),
+      titleEn: (en['title'] ?? mn['title'] ?? '').toString(),
+      bodyEn: (en['body'] ?? mn['body'] ?? '').toString(),
+    );
+  }
+}

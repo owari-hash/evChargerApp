@@ -25,6 +25,13 @@ import '../utils/money.dart';
     );
   }
 
+  // The station reported why the charge failed (e.g. the car's battery
+  // temperature): show that, with what to do, from the server's wording.
+  final StationFault? fault = session.stationFault;
+  if (fault != null && fault.title.isNotEmpty) {
+    return (title: fault.title, body: fault.body);
+  }
+
   // The station never got a connection to the car: say what to do, not
   // "finished · 0 kWh".
   if (session.plugError) {
@@ -77,7 +84,8 @@ SnackBar chargeSnackBar(
   final AppPalette palette = context.palette;
   final ({String title, String body}) text = chargeNotificationText(event);
   final bool started = event.type == SessionEventType.started;
-  final bool failed = !started && event.session.plugError;
+  final bool failed =
+      !started && (event.session.plugError || event.session.stationFault != null);
   final Color foreground = started || failed ? Colors.white : palette.onPanel;
   // The SnackBar theme's text style carries only a colour; start from the
   // app's own body style so the title and details are in Geist.

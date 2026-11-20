@@ -292,6 +292,50 @@ class _SessionsScreenState extends State<SessionsScreen> {
     );
   }
 
+  /// Why the charge failed, in red, with what to do next.
+  Widget _faultBanner(StationFault fault) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppTheme.errorRed.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppTheme.errorRed.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          const Icon(Icons.warning_amber_rounded, color: AppTheme.errorRed, size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(
+                  fault.title,
+                  style: const TextStyle(
+                    color: AppTheme.errorRed,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  fault.body,
+                  style: TextStyle(
+                    color: AppTheme.errorRed.withValues(alpha: 0.9),
+                    fontSize: 12,
+                    height: 1.35,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _sessionCard(AppPalette palette, ChargingSession session) {
     final bool active = session.isActive;
     final bool busy = _stopping == session.transactionId;
@@ -356,6 +400,11 @@ class _SessionsScreenState extends State<SessionsScreen> {
               ),
             ],
           ),
+          if (session.stationFault != null &&
+              session.stationFault!.title.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 12),
+            _faultBanner(session.stationFault!),
+          ],
           const SizedBox(height: 12),
           Text(
             '${AppStrings.get('sess_started')}: ${_formatMoment(session.startTimestamp)}',

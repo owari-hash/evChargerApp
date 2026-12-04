@@ -7,6 +7,14 @@ import 'auth_service.dart';
 /// Every call that changes the account returns the updated driver, which is
 /// pushed onto [AuthService.currentUser] so the rest of the app sees it without
 /// a refetch.
+/// What a phone lookup found: the full code, or only a masked hint of it.
+class EbarimtLookup {
+  const EbarimtLookup({this.customerNo, this.masked});
+
+  final String? customerNo;
+  final String? masked;
+}
+
 class AccountService {
   AccountService({ApiClient? client, AuthService? auth})
     : _client = client ?? ApiClient.shared,
@@ -47,6 +55,37 @@ class AccountService {
       },
     );
     return _adopt(body['user']);
+  }
+
+  /// Saves the e-Barimt customer code for хялбар бүртгэл; empty clears it.
+  /// The API checks the code with e-Barimt before saving and answers 400
+  /// with the reason when it is not a real code.
+  Future<AuthUser> updateEbarimtCustomerNo(String code) async {
+    final Map<String, dynamic> body = await _client.patch(
+      '/account/profile',
+      body: <String, dynamic>{
+        'ebarimtCustomerNo': code.replaceAll(RegExp(r'\s'), ''),
+      },
+    );
+    return _adopt(body['user']);
+  }
+
+  /// Asks e-Barimt for the customer code registered to the driver's own
+  /// phone number. Null when that number has no e-Barimt account. e-Barimt
+  /// may answer with a masked code ("11***475"): then [EbarimtLookup.masked]
+  /// is set and the driver types the full code.
+  Future<EbarimtLookup?> lookupEbarimtCustomerNo() async {
+    final Map<String, dynamic> body = await _client.get(
+      '/account/ebarimt/lookup',
+    );
+    if (body['found'] != true) return null;
+    final String code = (body['customerNo'] ?? '').toString().trim();
+    final String masked = (body['masked'] ?? '').toString().trim();
+    if (code.isEmpty && masked.isEmpty) return null;
+    return EbarimtLookup(
+      customerNo: code.isEmpty ? null : code,
+      masked: masked.isEmpty ? null : masked,
+    );
   }
 
   /// Changes the sign-in PIN, or sets the first one when [currentPin] is null

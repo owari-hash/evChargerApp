@@ -16,6 +16,7 @@ class AuthUser {
     this.lastLoginAt,
     this.vehicleBrand,
     this.vehicleModel,
+    this.ebarimtCustomerNo,
     this.pendingGuides = const <String>[],
     this.termsAccepted = false,
     this.termsVersion,
@@ -51,6 +52,11 @@ class AuthUser {
   /// so it can be shown next to the station and start time of a live session.
   final String? vehicleBrand;
   final String? vehicleModel;
+
+  /// The driver's 8-digit e-Barimt customer code (хялбар бүртгэл). When set,
+  /// every personal receipt is registered straight to their e-Barimt account,
+  /// with no QR to scan.
+  final String? ebarimtCustomerNo;
 
   /// Walkthroughs this driver has not been through yet: `app` for this app's
   /// guide, `web` for the kiosk website's. New accounts start with both;
@@ -100,6 +106,7 @@ class AuthUser {
       lastLoginAt: _dateOrNull(json['lastLoginAt']),
       vehicleBrand: _stringOrNull(json['vehicleBrand']),
       vehicleModel: _stringOrNull(json['vehicleModel']),
+      ebarimtCustomerNo: _stringOrNull(json['ebarimtCustomerNo']),
       pendingGuides: json['pendingGuides'] is List
           ? (json['pendingGuides'] as List<dynamic>)
                 .whereType<Object>()

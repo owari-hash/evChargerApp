@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../models/auth_user.dart';
 import '../services/account_service.dart';
@@ -41,11 +42,92 @@ class _AccountScreenState extends State<AccountScreen> {
 
   bool _savingVehicle = false;
 
+  late final TextEditingController _ebarimtCode = TextEditingController(
+    text: _auth.currentUser.value?.ebarimtCustomerNo ?? '',
+  );
+  bool _savingEbarimt = false;
+  bool _findingEbarimt = false;
+
+  /// Inline under the code field: what the lookup found, or why a save failed.
+  String? _ebarimtNote;
+  bool _ebarimtNoteIsError = false;
+
   @override
   void dispose() {
     _vehicleBrand.dispose();
     _vehicleModel.dispose();
+    _ebarimtCode.dispose();
     super.dispose();
+  }
+
+  void _setEbarimtNote(String? note, {bool error = false}) {
+    setState(() {
+      _ebarimtNote = note;
+      _ebarimtNoteIsError = error;
+    });
+  }
+
+  /// Saves [code] as the e-Barimt customer code; an empty string turns
+  /// хялбар бүртгэл off.
+  Future<void> _saveEbarimt(String code) async {
+    if (_savingEbarimt) return;
+    FocusScope.of(context).unfocus();
+    if (code.isNotEmpty && !RegExp(r'^\d{8}$').hasMatch(code)) {
+      _setEbarimtNote(AppStrings.get('acct_ebarimt_invalid'), error: true);
+      return;
+    }
+    setState(() {
+      _savingEbarimt = true;
+      _ebarimtNote = null;
+    });
+    try {
+      await _account.updateEbarimtCustomerNo(code);
+      if (!mounted) return;
+      _ebarimtCode.text = code;
+      setState(() => _savingEbarimt = false);
+      showSnack(
+        context,
+        AppStrings.get(code.isEmpty ? 'acct_ebarimt_cleared' : 'acct_ebarimt_saved'),
+      );
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      setState(() => _savingEbarimt = false);
+      _setEbarimtNote(error.message, error: true);
+    }
+  }
+
+  /// Fills the field from e-Barimt by the driver's own phone number. Does not
+  /// save: the driver sees the code first and confirms with Save.
+  Future<void> _findEbarimt() async {
+    if (_findingEbarimt) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _findingEbarimt = true;
+      _ebarimtNote = null;
+    });
+    try {
+      final EbarimtLookup? found = await _account.lookupEbarimtCustomerNo();
+      if (!mounted) return;
+      setState(() => _findingEbarimt = false);
+      final String? code = found?.customerNo;
+      if (found == null) {
+        _setEbarimtNote(AppStrings.get('acct_ebarimt_not_found'), error: true);
+      } else if (code == null) {
+        _setEbarimtNote(
+          AppStrings.get('acct_ebarimt_masked')
+              .replaceAll('{code}', found.masked ?? ''),
+        );
+      } else {
+        _ebarimtCode.text = code;
+        _setEbarimtNote(
+          AppStrings.get('acct_ebarimt_found').replaceAll('{code}', code),
+        );
+      }
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      setState(() => _findingEbarimt = false);
+      _setEbarimtNote(error.message, error: true);
+    }
   }
 
   Future<void> _saveVehicle() async {
@@ -96,6 +178,8 @@ class _AccountScreenState extends State<AccountScreen> {
             _navCard(palette),
             const SizedBox(height: 12),
             _vehicleCard(palette),
+            const SizedBox(height: 12),
+            _ebarimtCard(palette, user),
             // The charge tag is the system's own identifier for the driver;
             // it is issued with the account and drivers never need to see it.
           ],
@@ -310,6 +394,124 @@ class _AccountScreenState extends State<AccountScreen> {
             label: AppStrings.get('acct_vehicle_save'),
             busy: _savingVehicle,
             onPressed: _saveVehicle,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _ebarimtCard(AppPalette palette, AuthUser user) {
+    final String? saved = user.ebarimtCustomerNo;
+    final bool busy = _savingEbarimt || _findingEbarimt;
+
+    return SectionCard(
+      title: AppStrings.get('acct_ebarimt_title'),
+      subtitle: AppStrings.get('acct_ebarimt_body'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (saved != null) ...<Widget>[
+            Container(
+              padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+              decoration: BoxDecoration(
+                color: AppTheme.sageGreen.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: <Widget>[
+                  const Icon(
+                    Icons.verified_rounded,
+                    size: 18,
+                    color: AppTheme.sageGreen,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      AppStrings.get('acct_ebarimt_active')
+                          .replaceAll('{code}', saved),
+                      style: TextStyle(
+                        color: palette.ink,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    key: const ValueKey<String>('acct-ebarimt-remove'),
+                    onPressed: busy ? null : () => _saveEbarimt(''),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppTheme.errorRed,
+                    ),
+                    child: Text(AppStrings.get('acct_ebarimt_remove')),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+          AccountField(
+            key: const ValueKey<String>('acct-ebarimt-code'),
+            controller: _ebarimtCode,
+            label: AppStrings.get('acct_ebarimt_label'),
+            icon: Icons.receipt_long_rounded,
+            helper: AppStrings.get('acct_ebarimt_hint'),
+            enabled: !busy,
+            keyboardType: TextInputType.number,
+            inputFormatters: <TextInputFormatter>[
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(8),
+            ],
+            textInputAction: TextInputAction.done,
+            onChanged: (_) {
+              if (_ebarimtNote != null) _setEbarimtNote(null);
+            },
+            onSubmitted: (String v) => _saveEbarimt(v.trim()),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            _ebarimtNote ?? AppStrings.get('acct_ebarimt_helper'),
+            style: TextStyle(
+              fontSize: 12,
+              color: _ebarimtNote == null
+                  ? palette.inkMuted
+                  : (_ebarimtNoteIsError
+                        ? AppTheme.errorRed
+                        : AppTheme.sageGreen),
+              fontWeight: _ebarimtNote == null
+                  ? FontWeight.w500
+                  : FontWeight.w600,
+            ),
+          ),
+          if (user.phone != null) ...<Widget>[
+            const SizedBox(height: 4),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const ValueKey<String>('acct-ebarimt-find'),
+                onPressed: busy ? null : _findEbarimt,
+                icon: _findingEbarimt
+                    ? SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: palette.accent,
+                        ),
+                      )
+                    : const Icon(Icons.search_rounded, size: 18),
+                label: Text(AppStrings.get('acct_ebarimt_find')),
+                style: TextButton.styleFrom(
+                  foregroundColor: palette.accent,
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 8),
+          PrimaryAction(
+            label: AppStrings.get('acct_ebarimt_save'),
+            busy: _savingEbarimt,
+            onPressed: () => _saveEbarimt(_ebarimtCode.text.trim()),
           ),
         ],
       ),

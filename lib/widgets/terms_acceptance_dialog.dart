@@ -91,7 +91,7 @@ class _TermsAcceptanceDialogState extends State<TermsAcceptanceDialog> {
     return PopScope(
       canPop: false,
       child: Dialog(
-        backgroundColor: palette.surface,
+        backgroundColor: palette.card,
         insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
@@ -115,7 +115,7 @@ class _TermsAcceptanceDialogState extends State<TermsAcceptanceDialog> {
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
-                        color: palette.accentSoft,
+                        color: palette.accent.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(

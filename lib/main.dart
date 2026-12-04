@@ -28,6 +28,7 @@ import 'utils/app_info.dart';
 import 'utils/app_strings.dart';
 import 'widgets/app_update_dialog.dart';
 import 'widgets/announcement_dialog.dart';
+import 'widgets/terms_acceptance_dialog.dart';
 import 'widgets/assistant_sheet.dart';
 import 'widgets/draggable_assistant_button.dart';
 import 'widgets/charge_notifications.dart';
@@ -537,6 +538,9 @@ class _MainAppFrameState extends State<MainAppFrame>
       } else {
         await _checkForUpdate();
         if (_isLoggedIn && mounted) {
+          await _ensureTermsAccepted();
+        }
+        if (_isLoggedIn && mounted) {
           await AnnouncementWatcherService.instance.checkNow();
           await _showPendingAnnouncement();
         }
@@ -571,6 +575,12 @@ class _MainAppFrameState extends State<MainAppFrame>
     if (!mounted) return;
 
     await AppUpdateDialog.show(context, pending);
+  }
+
+  Future<void> _ensureTermsAccepted() async {
+    if (!mounted || !_isLoggedIn) return;
+    if (_auth.currentUser.value?.termsAccepted == true) return;
+    await TermsAcceptanceDialog.ensureAccepted(context, authService: _auth);
   }
 
   /// True when a charge is running on this account right now.
@@ -612,7 +622,17 @@ class _MainAppFrameState extends State<MainAppFrame>
       }
     });
     // A saved-session launch is handled once the startup prompts are done.
-    if (justSignedIn && _startupPromptsDone) _maybeStartGuide();
+    if (justSignedIn && _startupPromptsDone) {
+      if (_auth.currentUser.value?.termsAccepted == false) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          if (!mounted) return;
+          await _ensureTermsAccepted();
+          if (mounted) _maybeStartGuide();
+        });
+      } else {
+        _maybeStartGuide();
+      }
+    }
   }
 
   /// The camera scanner itself. This used to open the stations list in a

@@ -130,9 +130,13 @@ class _ChargeStartPanelState extends State<ChargeStartPanel> {
   @override
   void didUpdateWidget(covariant ChargeStartPanel oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // A live refresh can take the chosen gun away; fall back rather than
-    // starting on one that is now busy.
-    if (!_canPick(_selected)) _selected = _defaultSelection();
+    // A new QR scan or a live refresh that took the chosen gun away must
+    // update the selected connector immediately.
+    if (widget.stationId != oldWidget.stationId ||
+        widget.initialConnectorId != oldWidget.initialConnectorId ||
+        !_canPick(_selected)) {
+      _selected = _defaultSelection();
+    }
   }
 
   bool _canPick(int? connectorId) {

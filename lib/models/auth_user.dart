@@ -17,6 +17,9 @@ class AuthUser {
     this.vehicleBrand,
     this.vehicleModel,
     this.pendingGuides = const <String>[],
+    this.termsAccepted = false,
+    this.termsVersion,
+    this.termsAcceptedAt,
   });
 
   final String id;
@@ -54,6 +57,11 @@ class AuthUser {
   /// accounts from before guides existed, and servers that predate them,
   /// send none.
   final List<String> pendingGuides;
+
+  /// True when the driver has accepted the current Terms of Service version.
+  final bool termsAccepted;
+  final String? termsVersion;
+  final DateTime? termsAcceptedAt;
 
   /// First name, for greeting the driver. Falls back to the address' local
   /// part, then the phone number, so the greeting is never empty.
@@ -98,6 +106,9 @@ class AuthUser {
                 .map((Object guide) => guide.toString())
                 .toList(growable: false)
           : const <String>[],
+      termsAccepted: json['termsAccepted'] == true,
+      termsVersion: _stringOrNull(json['termsVersion']),
+      termsAcceptedAt: _dateOrNull(json['termsAcceptedAt']),
     );
   }
 

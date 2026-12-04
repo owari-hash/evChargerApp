@@ -117,6 +117,15 @@ class AuthService {
     return _adopt(body['user']);
   }
 
+  /// Records explicit acceptance of the current Terms of Service version.
+  Future<AuthUser> acceptTerms() async {
+    final Map<String, dynamic> body = await _client.post(
+      '/account/terms/accept',
+      body: <String, dynamic>{'accepted': true},
+    );
+    return _adopt(body['user']);
+  }
+
   /// Direct guest / unauthorized charging: texts a one-time code to the phone.
   Future<CodeSent> sendGuestCode(String phone) async {
     final Map<String, dynamic> body = await _client.post(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../screens/login_register_screen.dart';
 import '../services/auth_service.dart';
+import 'terms_acceptance_dialog.dart';
 
 /// The one place an account-only action asks for an account.
 ///
@@ -30,7 +31,12 @@ class AuthGate {
     AuthService? authService,
   }) async {
     final AuthService auth = authService ?? AuthService.instance;
-    if (auth.isSignedIn) return true;
+    if (auth.isSignedIn) {
+      return await TermsAcceptanceDialog.ensureAccepted(
+        context,
+        authService: auth,
+      );
+    }
 
     final bool? signedIn = await showModalBottomSheet<bool>(
       context: context,
@@ -41,9 +47,11 @@ class AuthGate {
           LoginRegisterScreen.sheet(reason: reason, authService: authService),
     );
 
-    // A dismissed sheet pops null. Read the service rather than trusting the
-    // result alone, so a sign-in that landed still counts if the sheet was
-    // closed by something other than its own success path.
-    return signedIn ?? auth.isSignedIn;
+    if (!(signedIn ?? auth.isSignedIn)) return false;
+    if (!context.mounted) return false;
+    return await TermsAcceptanceDialog.ensureAccepted(
+      context,
+      authService: auth,
+    );
   }
 }

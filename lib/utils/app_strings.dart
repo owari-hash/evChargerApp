@@ -302,13 +302,13 @@ class AppStrings {
       'acct_ebarimt_body':
           'Кодоо нэг удаа хадгалбал хувь хүний баримт бүр таны И-Баримт дансанд автоматаар бүртгэгдэнэ. QR уншуулах шаардлагагүй.',
       'acct_ebarimt_label': 'И-Баримтын хэрэглэгчийн код',
-      'acct_ebarimt_hint': '8 оронтой код',
+      'acct_ebarimt_hint': '8-9 оронтой код',
       'acct_ebarimt_helper': 'И-Баримт апп → Профайл хэсэгт харагдана',
       'acct_ebarimt_find': 'Утасны дугаараар хайх',
       'acct_ebarimt_found': 'Таны код олдлоо: {code}. Хадгалах товчийг дарна уу.',
       'acct_ebarimt_not_found':
           'Энэ дугаараар И-Баримтад бүртгэл олдсонгүй. Кодоо гараар оруулна уу.',
-      'acct_ebarimt_invalid': 'Код 8 оронтой тоо байх ёстой.',
+      'acct_ebarimt_invalid': 'Код 8-9 оронтой тоо байх ёстой.',
       'acct_ebarimt_masked':
           'Та И-Баримтад бүртгэлтэй байна ({code}). Бүтэн кодоо оруулаад хадгална уу.',
       'acct_ebarimt_save': 'Хадгалах',
@@ -870,13 +870,13 @@ class AppStrings {
       'acct_ebarimt_body':
           'Save your code once and every personal receipt is registered to your e-Barimt account automatically. No QR to scan.',
       'acct_ebarimt_label': 'e-Barimt customer code',
-      'acct_ebarimt_hint': '8-digit code',
+      'acct_ebarimt_hint': '8 or 9-digit code',
       'acct_ebarimt_helper': 'Shown under Profile in the e-Barimt app',
       'acct_ebarimt_find': 'Find by my phone number',
       'acct_ebarimt_found': 'Found your code: {code}. Tap Save to use it.',
       'acct_ebarimt_not_found':
           'No e-Barimt account was found for this number. Enter your code by hand.',
-      'acct_ebarimt_invalid': 'The code must be 8 digits.',
+      'acct_ebarimt_invalid': 'The code must be 8 or 9 digits.',
       'acct_ebarimt_masked':
           'You have an e-Barimt account ({code}). Enter the full code and tap Save.',
       'acct_ebarimt_save': 'Save',

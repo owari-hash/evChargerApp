@@ -72,7 +72,7 @@ class _AccountScreenState extends State<AccountScreen> {
   Future<void> _saveEbarimt(String code) async {
     if (_savingEbarimt) return;
     FocusScope.of(context).unfocus();
-    if (code.isNotEmpty && !RegExp(r'^\d{8}$').hasMatch(code)) {
+    if (code.isNotEmpty && !RegExp(r'^\d{8,9}$').hasMatch(code)) {
       _setEbarimtNote(AppStrings.get('acct_ebarimt_invalid'), error: true);
       return;
     }
@@ -459,7 +459,7 @@ class _AccountScreenState extends State<AccountScreen> {
             keyboardType: TextInputType.number,
             inputFormatters: <TextInputFormatter>[
               FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(8),
+              LengthLimitingTextInputFormatter(9),
             ],
             textInputAction: TextInputAction.done,
             onChanged: (_) {

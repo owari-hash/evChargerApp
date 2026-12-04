@@ -53,7 +53,7 @@ class AuthUser {
   final String? vehicleBrand;
   final String? vehicleModel;
 
-  /// The driver's 8-digit e-Barimt customer code (хялбар бүртгэл). When set,
+  /// The driver's 8-9 digit e-Barimt customer code (хялбар бүртгэл). When set,
   /// every personal receipt is registered straight to their e-Barimt account,
   /// with no QR to scan.
   final String? ebarimtCustomerNo;

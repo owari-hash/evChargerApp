@@ -35,6 +35,7 @@ import 'widgets/charge_notifications.dart';
 import 'widgets/guided_step.dart';
 import 'widgets/notifications_sheet.dart';
 import 'services/topup_return.dart';
+import 'services/connector_link.dart';
 import 'widgets/app_toast.dart';
 
 void main() async {
@@ -45,6 +46,8 @@ void main() async {
   await AppInfo.load();
   // Catches the bank page's "back to the app" link after a card top-up.
   TopUpReturn.start();
+  // A sticker scanned with the phone camera opens the app on that gun.
+  ConnectorLink.start();
   runApp(const EvChargerApp());
 }
 
@@ -182,11 +185,25 @@ class _MainAppFrameState extends State<MainAppFrame>
     StationsService.instance.targetStation.addListener(_onTargetStationChanged);
     _restoreSession();
     if (_isLoggedIn) _startWatchers();
+    ConnectorLink.pending.addListener(_onConnectorLink);
+    // The link that cold-started the app may already be waiting.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onConnectorLink());
+  }
+
+  /// A sticker link opened the app: straight to that gun's start panel.
+  void _onConnectorLink() {
+    if (!mounted || ConnectorLink.pending.value == null) return;
+    final String? code = ConnectorLink.consume();
+    if (code == null) return;
+    // Close any sheet or dialog left open, so the scanner is on top.
+    Navigator.of(context).popUntil((Route<dynamic> r) => r.isFirst);
+    unawaited(showQrScannerSheet(context, initialCode: code));
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    ConnectorLink.pending.removeListener(_onConnectorLink);
     _auth.currentUser.removeListener(_onAuthChanged);
     _guide.removeListener(_onGuideChanged);
     StationsService.instance.targetStation.removeListener(

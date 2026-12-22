@@ -46,6 +46,20 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="eplug" android:host="wallet"/>
             </intent-filter>
+            <!-- https://eplug.mn/c/K7M4Q2 — a connector's QR sticker scanned
+                 with the phone camera opens the app when it is installed, the
+                 website otherwise. autoVerify needs
+                 https://eplug.mn/.well-known/assetlinks.json (served by
+                 evChargerKiosk) to list this app's signing certificate. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https"/>
+                <data android:host="eplug.mn"/>
+                <data android:host="www.eplug.mn"/>
+                <data android:pathPrefix="/c/"/>
+            </intent-filter>
             <!-- app_links handles the link; Flutter must not push it as a route. -->
             <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>
         </activity>

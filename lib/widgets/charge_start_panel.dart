@@ -300,7 +300,7 @@ class _ChargeStartPanelState extends State<ChargeStartPanel> {
             if (mounted) setState(() => _nudging = on);
           },
           child: SizedBox(
-          height: 54,
+          height: 60,
           child: widget.onScanQr != null
               ? ElevatedButton.icon(
                   key: const ValueKey<String>('charge-qr-button'),
@@ -313,7 +313,7 @@ class _ChargeStartPanelState extends State<ChargeStartPanel> {
                   label: Text(
                     AppStrings.get('scan_to_charge'),
                     style: const TextStyle(
-                      fontSize: 15,
+                      fontSize: 17,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -340,7 +340,7 @@ class _ChargeStartPanelState extends State<ChargeStartPanel> {
                       _starting ? 'starting' : 'start_charging_cta',
                     ),
                     style: const TextStyle(
-                      fontSize: 15,
+                      fontSize: 17,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -425,7 +425,118 @@ class _ChargeStepBarState extends State<ChargeStepBar>
       'step_plug',
       'step_charge',
     ];
+    const List<IconData> icons = <IconData>[
+      Icons.person_rounded,
+      Icons.qr_code_scanner_rounded,
+      Icons.power_rounded,
+      Icons.bolt_rounded,
+    ];
+    final int active = widget.current.clamp(0, keys.length - 1);
 
+    // A large "what to do now" card on top, so any driver — first-timer or
+    // grandparent — reads one instruction instead of decoding four dots.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Text(
+              AppStrings.get('step_of')
+                  .replaceFirst('{step}', '${active + 1}')
+                  .replaceFirst('{total}', '${keys.length}'),
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: palette.accent,
+                letterSpacing: 0.2,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Row(
+                children: List<Widget>.generate(keys.length, (int i) {
+                  final bool filled = i == 0 ? widget.signedIn : i <= active;
+                  return Expanded(
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 300),
+                      height: 6,
+                      margin: EdgeInsets.only(right: i == keys.length - 1 ? 0 : 4),
+                      decoration: BoxDecoration(
+                        color: filled ? AppTheme.sageGreen : palette.border,
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 250),
+          child: Container(
+            key: ValueKey<int>(active),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppTheme.sageGreen.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: AppTheme.sageGreen.withValues(alpha: 0.35),
+                width: 1.4,
+              ),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: const BoxDecoration(
+                    color: AppTheme.sageGreen,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icons[active], color: Colors.white, size: 28),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        AppStrings.get(keys[active]),
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: palette.ink,
+                          height: 1.2,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        AppStrings.get('${keys[active]}_desc'),
+                        style: TextStyle(
+                          fontSize: 15,
+                          height: 1.4,
+                          color: palette.ink.withValues(alpha: 0.8),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        _overview(palette, keys, icons),
+      ],
+    );
+  }
+
+  /// The whole path in one row, so the driver also sees what comes next.
+  Widget _overview(AppPalette palette, List<String> keys, List<IconData> icons) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: List<Widget>.generate(keys.length, (int i) {
@@ -459,14 +570,9 @@ class _ChargeStepBarState extends State<ChargeStepBar>
               width: pointed || current ? 2.5 : 1,
             ),
           ),
-          child: Text(
-            done ? '✓' : '${i + 1}',
-            style: TextStyle(
-              color: text,
-              fontSize: 13,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
+          child: done
+              ? const Icon(Icons.check_rounded, size: 18, color: Colors.white)
+              : Icon(icons[i], size: 16, color: text),
         );
         if (pointed) {
           circle = AnimatedBuilder(
@@ -490,8 +596,8 @@ class _ChargeStepBarState extends State<ChargeStepBar>
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 style: TextStyle(
-                  fontSize: 11,
-                  height: 1.15,
+                  fontSize: 12.5,
+                  height: 1.2,
                   fontWeight: current || pointed
                       ? FontWeight.w800
                       : FontWeight.w500,

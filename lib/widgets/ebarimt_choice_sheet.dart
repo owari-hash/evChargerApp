@@ -231,7 +231,15 @@ class _EbarimtChoiceSheetState extends State<EbarimtChoiceSheet> {
                   controller: _tin,
                   keyboardType: TextInputType.number,
                   autocorrect: false,
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.2,
+                    color: palette.ink,
+                  ),
                   decoration: InputDecoration(
+                    floatingLabelBehavior: FloatingLabelBehavior.always,
+                    prefixIcon: const Icon(Icons.badge_outlined),
                     labelText: AppStrings.get('ebarimt_org_label'),
                     hintText: AppStrings.get('ebarimt_org_hint'),
                     border: OutlineInputBorder(

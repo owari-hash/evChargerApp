@@ -192,8 +192,64 @@ class AppTheme {
         onSecondary: Colors.white,
         surface: p.card,
         onSurface: p.ink,
+        // Without this Material falls back to onSurface for hints, so a
+        // placeholder rendered in the same ink as a typed value.
+        onSurfaceVariant: p.inkMuted,
         error: errorRed,
         onError: Colors.white,
+      ),
+      hintColor: p.inkMuted.withValues(alpha: 0.55),
+      // Placeholders must never be mistaken for a value the driver typed:
+      // lighter colour, lighter weight, italic. Labels stay readable.
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: isDark ? p.bg : const Color(0xFFF9FBFA),
+        hintStyle: TextStyle(
+          fontFamily: 'Geist',
+          fontFamilyFallback: _fallback,
+          color: p.inkMuted.withValues(alpha: 0.55),
+          fontWeight: FontWeight.w400,
+          fontStyle: FontStyle.italic,
+          fontSize: 15,
+        ),
+        labelStyle: TextStyle(
+          fontFamily: 'Geist',
+          fontFamilyFallback: _fallback,
+          color: p.inkMuted,
+          fontWeight: FontWeight.w500,
+          fontSize: 15,
+        ),
+        floatingLabelStyle: TextStyle(
+          fontFamily: 'Geist',
+          fontFamilyFallback: _fallback,
+          color: p.accent,
+          fontWeight: FontWeight.w600,
+        ),
+        helperStyle: TextStyle(color: p.inkMuted, fontSize: 12.5),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: p.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: p.border, width: 1.2),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: p.accent, width: 2),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: errorRed, width: 1.4),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: errorRed, width: 2),
+        ),
       ),
       // Matches the kiosk website's --font-sans.
       fontFamily: 'Geist',

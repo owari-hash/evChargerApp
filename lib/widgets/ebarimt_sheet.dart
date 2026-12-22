@@ -345,7 +345,16 @@ class _EbarimtSheetState extends State<EbarimtSheet> {
           const SizedBox(height: 14),
           TextField(
             controller: _tin,
+            keyboardType: TextInputType.number,
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.2,
+              color: palette.ink,
+            ),
             decoration: InputDecoration(
+              floatingLabelBehavior: FloatingLabelBehavior.always,
+              prefixIcon: const Icon(Icons.badge_outlined),
               labelText: 'Байгууллагын регистрийн дугаар',
               hintText: 'жишээ нь: 6123456',
               border: OutlineInputBorder(

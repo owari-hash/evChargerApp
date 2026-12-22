@@ -17,12 +17,16 @@ import '../widgets/app_toast.dart';
 
 /// Opens the camera QR scanner — the quickest way to start a charge when the
 /// driver is standing at the charger.
-Future<void> showQrScannerSheet(BuildContext context) {
+///
+/// [initialCode] is a sticker link the phone camera opened the app with: the
+/// sheet skips the camera and goes straight to that gun.
+Future<void> showQrScannerSheet(BuildContext context, {String? initialCode}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (BuildContext context) => const QrScannerSheet(),
+    builder: (BuildContext context) =>
+        QrScannerSheet(initialCode: initialCode),
   );
 }
 
@@ -443,7 +447,11 @@ class QrScannerSheet extends StatefulWidget {
     this.stationsService,
     this.sessionsService,
     this.authService,
+    this.initialCode,
   });
+
+  /// A code to resolve at once instead of reading one from the camera.
+  final String? initialCode;
 
   final MobileScannerController? controller;
   final QrScannerViewBuilder? scannerBuilder;
@@ -485,6 +493,22 @@ class _QrScannerSheetState extends State<QrScannerSheet> {
 
   bool get _signedIn =>
       (widget.authService ?? AuthService.instance).currentUser.value != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final String? code = widget.initialCode;
+    if (code != null && code.isNotEmpty) {
+      // Opened from a sticker link: never let the camera read a second code.
+      _handledDetection = true;
+      _stage = _ScanStage.resolving;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        unawaited(_safely(_controller.stop));
+        _resolve(code);
+      });
+    }
+  }
 
   @override
   void dispose() {

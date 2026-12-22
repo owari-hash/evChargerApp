@@ -145,7 +145,7 @@ class _StationFilterSheetState extends State<StationFilterSheet> {
                       AppStrings.get('filter_brand_hint'),
                       style: TextStyle(
                         color: palette.inkMuted,
-                        fontSize: 11.5,
+                        fontSize: 12.5,
                         height: 1.35,
                       ),
                     ),

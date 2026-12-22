@@ -732,7 +732,7 @@ class ConnectorOptionTile extends StatelessWidget {
                       Text(
                         connectorStatusLabel(connector, online: online),
                         style: TextStyle(
-                          fontSize: 11.5,
+                          fontSize: 12.5,
                           fontWeight: FontWeight.w700,
                           color: palette.ink,
                         ),

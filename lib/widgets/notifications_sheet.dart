@@ -275,7 +275,7 @@ class NotificationsSheet extends StatelessWidget {
                                         notificationTime(item.at),
                                         style: TextStyle(
                                           color: palette.inkMuted.withValues(alpha: 0.7),
-                                          fontSize: 11,
+                                          fontSize: 12.5,
                                           fontWeight: FontWeight.w600,
                                         ),
                                       ),

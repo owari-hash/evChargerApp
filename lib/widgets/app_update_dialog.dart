@@ -173,7 +173,7 @@ class AppUpdateDialog extends StatelessWidget {
               '${_text('update_current_version').replaceFirst('{version}', info.currentVersion)}'
               '${info.platform == 'ios' ? ' · ${_text('update_store_ios')}' : ''}'
               '${info.platform == 'android' ? ' · ${_text('update_store_android')}' : ''}',
-              style: TextStyle(fontSize: 11.5, color: palette.inkMuted),
+              style: TextStyle(fontSize: 12.5, color: palette.inkMuted),
             ),
           ],
         ),

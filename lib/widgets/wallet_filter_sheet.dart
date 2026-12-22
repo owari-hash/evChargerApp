@@ -489,7 +489,7 @@ class _WalletFilterSheetState extends State<_WalletFilterSheet> {
                       weekdays[i],
                       style: TextStyle(
                         color: i >= 5 ? palette.accent : palette.inkMuted,
-                        fontSize: 11.5,
+                        fontSize: 12.5,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

@@ -501,7 +501,7 @@ class _SessionsScreenState extends State<SessionsScreen> {
         label,
         style: TextStyle(
           color: tone,
-          fontSize: 11,
+          fontSize: 12.5,
           fontWeight: FontWeight.w700,
         ),
       ),

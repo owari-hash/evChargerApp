@@ -92,7 +92,7 @@ class TariffPanel extends StatelessWidget {
                         AppStrings.get('tariff_yours'),
                         style: TextStyle(
                           color: palette.inkMuted,
-                          fontSize: 11.5,
+                          fontSize: 12.5,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -132,7 +132,7 @@ class TariffPanel extends StatelessWidget {
                   AppStrings.get('tariff_station'),
                   style: TextStyle(
                     color: palette.inkMuted,
-                    fontSize: 11.5,
+                    fontSize: 12.5,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

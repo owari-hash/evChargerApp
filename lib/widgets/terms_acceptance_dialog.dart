@@ -132,7 +132,7 @@ class _TermsAcceptanceDialogState extends State<TermsAcceptanceDialog> {
                           Text(
                             kLegalBrand,
                             style: TextStyle(
-                              fontSize: 11.5,
+                              fontSize: 12.5,
                               fontWeight: FontWeight.w700,
                               color: palette.accent,
                             ),

@@ -67,7 +67,7 @@ class AnnouncementDialog extends StatelessWidget {
                       AppStrings.get('announcement_tag'),
                       style: TextStyle(
                         color: palette.accent,
-                        fontSize: 11.5,
+                        fontSize: 12.5,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.6,
                       ),

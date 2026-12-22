@@ -321,7 +321,7 @@ class _QuickControlsScreenState extends State<QuickControlsScreen> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: 11,
+                                fontSize: 12.5,
                                 color: context.palette.inkMuted,
                               ),
                             ),

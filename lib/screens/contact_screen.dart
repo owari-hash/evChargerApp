@@ -252,7 +252,7 @@ class _ContactScreenState extends State<ContactScreen> {
                     title,
                     style: TextStyle(
                       color: palette.inkMuted,
-                      fontSize: 11.5,
+                      fontSize: 12.5,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -323,7 +323,7 @@ class _ContactScreenState extends State<ContactScreen> {
                     title,
                     style: TextStyle(
                       color: palette.inkMuted,
-                      fontSize: 11.5,
+                      fontSize: 12.5,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

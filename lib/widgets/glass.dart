@@ -647,7 +647,7 @@ class GlassStatStrip extends StatelessWidget {
                       items[i].$2,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 11.5, color: palette.inkMuted),
+                      style: TextStyle(fontSize: 12.5, color: palette.inkMuted),
                     ),
                   ],
                 ),

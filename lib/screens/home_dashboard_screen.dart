@@ -1037,7 +1037,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
                       ? 'Дотоод хэрэглэгч'
                       : AppStrings.get('topup_title'),
                   style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: 12.5,
                     fontWeight: FontWeight.w800,
                     color: isInternal
                         ? AppTheme.sageGreen
@@ -1168,7 +1168,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 12.5,
                       fontWeight: FontWeight.w700,
                       color: palette.ink,
                     ),
@@ -1341,7 +1341,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
                   const SizedBox(height: 2),
                   Text(
                     _ago(session.stopTimestamp ?? session.startTimestamp),
-                    style: TextStyle(fontSize: 11.5, color: palette.inkMuted),
+                    style: TextStyle(fontSize: 12.5, color: palette.inkMuted),
                   ),
                 ],
               ),
@@ -1362,7 +1362,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
                 Text(
                   session.cost == null ? '—' : formatMnt(session.cost!),
                   style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: 12.5,
                     fontWeight: FontWeight.w600,
                     color: palette.inkMuted,
                   ),

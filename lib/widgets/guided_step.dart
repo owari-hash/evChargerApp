@@ -453,7 +453,7 @@ class _GuidedStepState extends State<GuidedStep> with TickerProviderStateMixin {
                               '${widget.stepIndex + 1} / ${widget.totalSteps}',
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.55),
-                                fontSize: 11,
+                                fontSize: 12.5,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -538,7 +538,7 @@ class _GuidedStepState extends State<GuidedStep> with TickerProviderStateMixin {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: Color(0xFF6EE7B7),
-                  fontSize: 10,
+                  fontSize: 11.5,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.8,
                 ),
@@ -595,7 +595,7 @@ class _GuidedStepState extends State<GuidedStep> with TickerProviderStateMixin {
                   AppStrings.get('guide_dont_show'),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: checked ? 0.85 : 0.6),
-                    fontSize: 11.5,
+                    fontSize: 12.5,
                     fontWeight: FontWeight.w500,
                   ),
                 ),

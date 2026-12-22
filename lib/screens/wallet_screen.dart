@@ -202,7 +202,7 @@ class _WalletScreenState extends State<WalletScreen> {
                   AppStrings.get(debt ? 'wallet_debt' : 'wallet_balance'),
                   style: TextStyle(
                     color: palette.inkMuted,
-                    fontSize: 11,
+                    fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,
                   ),
@@ -365,7 +365,7 @@ class _WalletScreenState extends State<WalletScreen> {
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: palette.inkMuted,
-            fontSize: 10.5,
+            fontSize: 11.5,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.4,
           ),
@@ -499,7 +499,7 @@ class _WalletScreenState extends State<WalletScreen> {
               // way money moved, this says where the wallet ended up.
               style: TextStyle(
                 color: palette.ink,
-                fontSize: 11.5,
+                fontSize: 12.5,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -1051,7 +1051,7 @@ class _TopUpFormState extends State<_TopUpForm> {
           AppStrings.get('topup_choose'),
           style: TextStyle(
             color: palette.inkMuted,
-            fontSize: 11.5,
+            fontSize: 12.5,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -1130,7 +1130,7 @@ class _TopUpFormState extends State<_TopUpForm> {
             AppStrings.get('topup_method'),
             style: TextStyle(
               color: palette.inkMuted,
-              fontSize: 11.5,
+              fontSize: 12.5,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -1679,7 +1679,7 @@ class _InvoiceSheetState extends State<_InvoiceSheet>
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: palette.ink,
-                  fontSize: 10.5,
+                  fontSize: 11.5,
                   height: 1.2,
                   fontWeight: FontWeight.w600,
                 ),

@@ -124,7 +124,7 @@ class VerifiedChip extends StatelessWidget {
             AppStrings.get(verified ? 'acct_verified' : 'acct_not_verified'),
             style: TextStyle(
               color: tone,
-              fontSize: 11,
+              fontSize: 12.5,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -161,7 +161,7 @@ class LabelledValue extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: palette.inkMuted,
-            fontSize: 10.5,
+            fontSize: 11.5,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.5,
           ),
@@ -388,7 +388,7 @@ class AccountField extends StatelessWidget {
           label,
           style: TextStyle(
             color: palette.inkMuted,
-            fontSize: 11.5,
+            fontSize: 12.5,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -447,7 +447,7 @@ class AccountField extends StatelessWidget {
               hasError ? error! : helper!,
               style: TextStyle(
                 color: hasError ? AppTheme.errorRed : palette.inkMuted,
-                fontSize: 11,
+                fontSize: 12.5,
                 height: 1.35,
               ),
             ),

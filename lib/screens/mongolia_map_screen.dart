@@ -761,7 +761,7 @@ class _MongoliaMapScreenState extends State<MongoliaMapScreen>
                                 station.name.split(' ').first,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: 10,
+                                  fontSize: 11.5,
                                   fontWeight: FontWeight.bold,
                                   color: isSelected
                                       ? Colors.white
@@ -821,7 +821,7 @@ class _MongoliaMapScreenState extends State<MongoliaMapScreen>
               child: Text(
                 googleTiles != null ? '© Google' : '© OpenStreetMap',
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 11.5,
                   color: context.palette.inkMuted.withValues(alpha: 0.9),
                 ),
               ),
@@ -1001,7 +1001,7 @@ class _MongoliaMapScreenState extends State<MongoliaMapScreen>
                           Text(
                             AppStrings.get('unit_kmh'),
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: 12.5,
                               color: context.palette.inkMuted,
                             ),
                           ),

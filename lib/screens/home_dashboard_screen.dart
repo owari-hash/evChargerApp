@@ -472,7 +472,9 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
       context: context,
       builder: (BuildContext dialogContext) => AlertDialog(
         title: Text(AppStrings.get('sess_stop_confirm')),
-        content: _session.stationName == null ? null : Text(_session.stationName!),
+        content: _session.stationName == null
+            ? null
+            : Text(_session.stationName!),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -637,8 +639,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
                   isInternal: _wallet?.wallet.isInternal ?? false,
                   stationRate: _tariffStation?.pricePerKwh,
                   defaultRate: _tariffStation?.defaultTariffPerKwh,
-                  zones:
-                      _tariffStation?.tariffZones ?? const <TariffZone>[],
+                  zones: _tariffStation?.tariffZones ?? const <TariffZone>[],
                 ),
               ],
               const SizedBox(height: 20),
@@ -660,7 +661,9 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
                           style: ElevatedButton.styleFrom(
                             backgroundColor: _stopRed,
                             foregroundColor: Colors.white,
-                            disabledBackgroundColor: _stopRed.withValues(alpha: 0.7),
+                            disabledBackgroundColor: _stopRed.withValues(
+                              alpha: 0.7,
+                            ),
                             disabledForegroundColor: Colors.white,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
@@ -677,7 +680,9 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
                                 )
                               : const Icon(Icons.stop_rounded, size: 22),
                           label: Text(
-                            AppStrings.get(_stopping ? 'sess_stopping' : 'sess_stop'),
+                            AppStrings.get(
+                              _stopping ? 'sess_stopping' : 'sess_stop',
+                            ),
                             style: const TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w800,
@@ -1008,10 +1013,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
           ),
           const SizedBox(height: 12),
           Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 10,
-              vertical: 5,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
               color: isInternal
                   ? AppTheme.sageGreen.withValues(alpha: 0.14)
@@ -1032,16 +1034,18 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
                   color: isInternal ? AppTheme.sageGreen : palette.accent,
                 ),
                 const SizedBox(width: 4),
-                Text(
-                  isInternal
-                      ? 'Дотоод хэрэглэгч'
-                      : AppStrings.get('topup_title'),
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w800,
-                    color: isInternal
-                        ? AppTheme.sageGreen
-                        : palette.accent,
+                Flexible(
+                  child: Text(
+                    isInternal
+                        ? 'Дотоод хэрэглэгч'
+                        : AppStrings.get('topup_title'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                      color: isInternal ? AppTheme.sageGreen : palette.accent,
+                    ),
                   ),
                 ),
               ],
@@ -1129,14 +1133,9 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
           ),
           const SizedBox(height: 12),
           Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 10,
-              vertical: 5,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.06)
-                  : palette.bg,
+              color: isDark ? Colors.white.withValues(alpha: 0.06) : palette.bg,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: isDark
@@ -1147,11 +1146,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Icon(
-                  Icons.bolt_rounded,
-                  size: 14,
-                  color: palette.accent,
-                ),
+                Icon(Icons.bolt_rounded, size: 14, color: palette.accent),
                 const SizedBox(width: 3),
                 Flexible(
                   child: Text(

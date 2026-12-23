@@ -73,7 +73,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(TripsStationsScreen),
-        matching: find.text(AppStrings.get('stations')),
+        matching: find.text(AppStrings.get('stations_search')),
       ),
       findsOneWidget,
     );
@@ -117,28 +117,29 @@ void main() {
     expect(find.byTooltip(AppStrings.get('login')), findsNothing);
   });
 
-  testWidgets('unauthorized/guest users can use the QR scanner from the bottom nav', (
-    WidgetTester tester,
-  ) async {
-    tester.view.physicalSize = const Size(1179, 2556);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.resetPhysicalSize);
+  testWidgets(
+    'unauthorized/guest users can use the QR scanner from the bottom nav',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1179, 2556);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
 
-    await _launchAsGuest(tester);
+      await _launchAsGuest(tester);
 
-    // Tap tab 2 (QR action) as an unauthorized guest user
-    await _openTab(tester, 2);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+      // Tap tab 2 (QR action) as an unauthorized guest user
+      await _openTab(tester, 2);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
 
-    // The QR scanner sheet is displayed without requiring sign-in
-    expect(find.byType(QrScannerSheet), findsOneWidget);
-    expect(find.text(AppStrings.get('scan_qr')), findsOneWidget);
+      // The QR scanner sheet is displayed without requiring sign-in
+      expect(find.byType(QrScannerSheet), findsOneWidget);
+      expect(find.text(AppStrings.get('scan_qr')), findsOneWidget);
 
-    // Guest can dismiss the scanner
-    await tester.tap(find.byTooltip(AppStrings.get('close')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byType(QrScannerSheet), findsNothing);
-  });
+      // Guest can dismiss the scanner
+      await tester.tap(find.byTooltip(AppStrings.get('close')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(QrScannerSheet), findsNothing);
+    },
+  );
 }

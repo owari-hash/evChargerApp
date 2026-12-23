@@ -73,6 +73,7 @@ class ChargeStartPanel extends StatefulWidget {
     this.stationsService,
     this.sessionsService,
     this.authService,
+    this.showSteps = true,
   });
 
   final String stationId;
@@ -94,6 +95,10 @@ class ChargeStartPanel extends StatefulWidget {
 
   /// Shown under the start button (the scanner's «Дахин уншуулах»).
   final Widget? footer;
+
+  /// The four-step bar above the button. The station sheet hides it to stay
+  /// minimal; the scanner keeps it, where the driver is mid-flow.
+  final bool showSteps;
 
   /// Injectable for tests.
   final StationsService? stationsService;
@@ -254,13 +259,15 @@ class _ChargeStartPanelState extends State<ChargeStartPanel> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        ChargeStepBar(
-          current: currentStep,
-          signedIn: signedIn,
-          pointTo: _nudging ? currentStep + 1 : null,
-        ),
-        const SizedBox(height: 12),
-        if (isInternal) ...<Widget>[
+        if (widget.showSteps) ...<Widget>[
+          ChargeStepBar(
+            current: currentStep,
+            signedIn: signedIn,
+            pointTo: _nudging ? currentStep + 1 : null,
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (isInternal && widget.showSteps) ...<Widget>[
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             margin: const EdgeInsets.only(bottom: 12),
@@ -280,19 +287,23 @@ class _ChargeStartPanelState extends State<ChargeStartPanel> {
                   color: AppTheme.sageGreen,
                 ),
                 SizedBox(width: 6),
-                Text(
-                  'Дотоод хэрэглэгч · Үнэ төлбөргүй',
-                  style: TextStyle(
-                    color: AppTheme.sageGreen,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
+                Flexible(
+                  child: Text(
+                    'Дотоод хэрэглэгч · Үнэ төлбөргүй',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: AppTheme.sageGreen,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
         ],
-        const SizedBox(height: 16),
+        if (widget.showSteps) const SizedBox(height: 16),
         IdleNudge(
           message: AppStrings.get(scanMode ? 'nudge_scan' : 'nudge_charge'),
           enabled: widget.stationOnline && !_starting,
@@ -300,51 +311,59 @@ class _ChargeStartPanelState extends State<ChargeStartPanel> {
             if (mounted) setState(() => _nudging = on);
           },
           child: SizedBox(
-          height: 60,
-          child: widget.onScanQr != null
-              ? ElevatedButton.icon(
-                  key: const ValueKey<String>('charge-qr-button'),
-                  onPressed: widget.stationOnline ? widget.onScanQr : null,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.sageGreen,
-                    foregroundColor: Colors.white,
-                  ),
-                  icon: const Icon(Icons.qr_code_scanner_rounded, size: 22),
-                  label: Text(
-                    AppStrings.get('scan_to_charge'),
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
+            height: 60,
+            child: widget.onScanQr != null
+                ? ElevatedButton.icon(
+                    key: const ValueKey<String>('charge-qr-button'),
+                    onPressed: widget.stationOnline ? widget.onScanQr : null,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.sageGreen,
+                      foregroundColor: Colors.white,
+                    ),
+                    icon: const Icon(Icons.qr_code_scanner_rounded, size: 22),
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        AppStrings.get('scan_to_charge'),
+                        maxLines: 1,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  )
+                : ElevatedButton.icon(
+                    key: const ValueKey<String>('charge-start-button'),
+                    onPressed: _canStart ? _start : null,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.sageGreen,
+                      foregroundColor: Colors.white,
+                    ),
+                    icon: _starting
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.bolt_rounded, size: 22),
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        AppStrings.get(
+                          _starting ? 'starting' : 'start_charging_cta',
+                        ),
+                        maxLines: 1,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                     ),
                   ),
-                )
-              : ElevatedButton.icon(
-                  key: const ValueKey<String>('charge-start-button'),
-                  onPressed: _canStart ? _start : null,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.sageGreen,
-                    foregroundColor: Colors.white,
-                  ),
-                  icon: _starting
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Icon(Icons.bolt_rounded, size: 22),
-                  label: Text(
-                    AppStrings.get(
-                      _starting ? 'starting' : 'start_charging_cta',
-                    ),
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
           ),
         ),
         if (!widget.stationOnline) ...<Widget>[
@@ -461,7 +480,9 @@ class _ChargeStepBarState extends State<ChargeStepBar>
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 300),
                       height: 6,
-                      margin: EdgeInsets.only(right: i == keys.length - 1 ? 0 : 4),
+                      margin: EdgeInsets.only(
+                        right: i == keys.length - 1 ? 0 : 4,
+                      ),
                       decoration: BoxDecoration(
                         color: filled ? AppTheme.sageGreen : palette.border,
                         borderRadius: BorderRadius.circular(3),
@@ -536,7 +557,11 @@ class _ChargeStepBarState extends State<ChargeStepBar>
   }
 
   /// The whole path in one row, so the driver also sees what comes next.
-  Widget _overview(AppPalette palette, List<String> keys, List<IconData> icons) {
+  Widget _overview(
+    AppPalette palette,
+    List<String> keys,
+    List<IconData> icons,
+  ) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: List<Widget>.generate(keys.length, (int i) {
@@ -615,6 +640,88 @@ class _ChargeStepBarState extends State<ChargeStepBar>
 }
 
 /// One gun: name, plug type and power, live status, picked or not.
+/// A charging car's battery: a bar filled to its percent, the percent in
+/// bold, and when it will be full. Without a percent (the station does not
+/// report one) only the time left is shown. Nothing when no car is charging.
+class ChargeProgress extends StatelessWidget {
+  const ChargeProgress({super.key, required this.connector, this.label});
+
+  final StationConnector connector;
+
+  /// Shown before the bar, e.g. the gun's name on the stations list.
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+    if (!connector.hasCarCharging) return const SizedBox.shrink();
+    final double? soc = connector.socPercent;
+    final int? minutes = connector.minutesToFull ?? connector.minutesLeft;
+    final String? eta = minutes == null
+        ? null
+        : AppStrings.get(
+            soc == null ? 'left_in' : 'full_in',
+          ).replaceFirst('{time}', formatMinutesShort(minutes));
+    final TextStyle muted = TextStyle(
+      fontSize: 11.5,
+      fontWeight: FontWeight.w500,
+      color: palette.inkMuted,
+    );
+
+    if (soc == null) {
+      if (eta == null) return const SizedBox.shrink();
+      return Text(
+        label == null ? eta : '$label · $eta',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: muted,
+      );
+    }
+
+    final double fraction = (soc / 100).clamp(0.0, 1.0);
+    return Row(
+      children: <Widget>[
+        if (label != null) ...<Widget>[
+          Text(label!, style: muted),
+          const SizedBox(width: 8),
+        ],
+        Icon(Icons.bolt_rounded, size: 14, color: palette.accent),
+        const SizedBox(width: 2),
+        Text(
+          '${soc.round()}%',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+            color: palette.accent,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0, end: fraction),
+              duration: const Duration(milliseconds: 700),
+              curve: Curves.easeOutCubic,
+              builder: (BuildContext context, double v, _) =>
+                  LinearProgressIndicator(
+                    value: v,
+                    minHeight: 6,
+                    backgroundColor: palette.accent.withValues(alpha: 0.15),
+                    valueColor: AlwaysStoppedAnimation<Color>(palette.accent),
+                  ),
+            ),
+          ),
+        ),
+        if (eta != null) ...<Widget>[
+          const SizedBox(width: 8),
+          Text(eta, style: muted),
+        ],
+      ],
+    );
+  }
+}
+
 class ConnectorOptionTile extends StatelessWidget {
   const ConnectorOptionTile({
     super.key,
@@ -692,17 +799,10 @@ class ConnectorOptionTile extends StatelessWidget {
                             color: palette.inkMuted,
                           ),
                         ),
-                      if (chargeProgressLabel(connector) != null)
+                      if (connector.hasCarCharging)
                         Padding(
-                          padding: const EdgeInsets.only(top: 2),
-                          child: Text(
-                            chargeProgressLabel(connector)!,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: palette.accent,
-                            ),
-                          ),
+                          padding: const EdgeInsets.only(top: 6),
+                          child: ChargeProgress(connector: connector),
                         ),
                     ],
                   ),

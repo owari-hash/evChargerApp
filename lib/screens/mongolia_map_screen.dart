@@ -118,6 +118,27 @@ class _MongoliaMapScreenState extends State<MongoliaMapScreen>
     }
   }
 
+  /// A softer night map than flutter_map's `darkModeTileBuilder`, which
+  /// inverts to near-black: invert the tile's luminance, then squeeze it into
+  /// a lifted range (~#283431 for land up to ~#C9D3CE for roads and labels)
+  /// with a faint green tint, so streets stay readable in dark mode.
+  static Widget _softDarkTileBuilder(
+    BuildContext context,
+    Widget tileWidget,
+    TileImage tile,
+  ) {
+    const double k = -0.62;
+    return ColorFiltered(
+      colorFilter: const ColorFilter.matrix(<double>[
+        0.2126 * k, 0.7152 * k, 0.0722 * k, 0, 196, //
+        0.2126 * k, 0.7152 * k, 0.0722 * k, 0, 206, //
+        0.2126 * k, 0.7152 * k, 0.0722 * k, 0, 201, //
+        0, 0, 0, 1, 0, //
+      ]),
+      child: tileWidget,
+    );
+  }
+
   static const Color _trafficNormal = GlassTones.emerald;
   static const Color _trafficSlow = Color(0xFFF59E0B);
   static const Color _trafficJam = Color(0xFFEF4444);
@@ -623,7 +644,7 @@ class _MongoliaMapScreenState extends State<MongoliaMapScreen>
                 // Same OSM tiles, inverted to a night map in dark mode so the
                 // glass panels and glowing route sit on a dark city.
                 tileBuilder: googleTiles == null && isDark
-                    ? darkModeTileBuilder
+                    ? _softDarkTileBuilder
                     : null,
               ),
 

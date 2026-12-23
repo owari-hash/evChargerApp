@@ -262,13 +262,19 @@ class _EbarimtSheetState extends State<EbarimtSheet> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(label, style: TextStyle(fontSize: 12, color: palette.inkMuted)),
-        Text(
+        const SizedBox(width: 12),
+        Flexible(
+          child: Text(
           value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.end,
           style: TextStyle(
             fontSize: emphasis ? 15 : 13,
             fontWeight: emphasis ? FontWeight.w900 : FontWeight.w700,
             color: emphasis ? palette.accent : palette.ink,
           ),
+        ),
         ),
       ],
     );
@@ -478,10 +484,27 @@ class _EbarimtSheetState extends State<EbarimtSheet> {
                 formatMnt(ebarimt.totalVAT),
               ),
               const SizedBox(height: 8),
-              _summaryRow(
-                palette,
-                'Баримтын №',
-                ebarimt.receiptId ?? '—',
+              // The receipt number is ~33 digits: its own line, wrapping,
+              // and selectable so it can be copied.
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Баримтын №',
+                  style: TextStyle(fontSize: 12, color: palette.inkMuted),
+                ),
+              ),
+              const SizedBox(height: 4),
+              SizedBox(
+                width: double.infinity,
+                child: SelectableText(
+                  ebarimt.receiptId ?? '—',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.3,
+                    color: palette.ink,
+                  ),
+                ),
               ),
             ],
           ),
